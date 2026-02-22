@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  password     String
+  role         Role       @default(USER)
+  job_role     JobRole    @default(OP_EXEC)
+  is_active    Boolean    @default(true)
+  departmentId String?
+  projectId    String?
+  created_at   DateTime   @default(now())
+  department   Department? @relation(fields: [departmentId], references: [id])
+  project      Project?   @relation(fields: [projectId], references: [id])
+  tasks        Task[]
+}
+
+model Project {
+  id          String       @id @default(cuid())
+  name        String
+  departments Department[]
+  tasks       Task[]
+  users       User[]
+}
+
+model Department {
+  id        String  @id @default(cuid())
+  name      String
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id])
+  tasks     Task[]
+  users     User[]
+}
+
+model Task {
+  id                 String             @id @default(cuid())
+  title              String
+  description        String?
+  platform           Platform           @default(OTHER)
+  status             TaskStatus         @default(TODO)
+  priority           Priority           @default(MEDIUM)
+  duration_minutes   Int?
+  due_date           DateTime?
+  completed_at       DateTime?
+  sla_minutes        Int?
+  category           String?
+  confidence_score   Float?
+  is_recurring       Boolean            @default(false)
+  recurrence_pattern RecurrencePattern?
+  next_run_at        DateTime?
+  assigneeId         String?
+  departmentId       String?
+  projectId          String?
+  created_at         DateTime           @default(now())
+  assignee           User?              @relation(fields: [assigneeId], references: [id])
+  department         Department?        @relation(fields: [departmentId], references: [id])
+  project            Project?           @relation(fields: [projectId], references: [id])
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  USER
+}
+
+enum JobRole {
+  OP_EXEC
+  DESIGNER
+  CUSTOMER_SERVICE
+}
+
+enum Platform {
+  AMAZON
+  SHOPIFY
+  WEBSITE
+  OTHER
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum RecurrencePattern {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
